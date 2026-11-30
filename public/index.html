@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile Card Studio — POST Form &amp; Backend Card Builder</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">HTTP POST &bull; Backend &harr; UI</span>
+        <h1>Profile Card Studio</h1>
+        <p class="subtitle">
+          Enter profile details below. Submitting sends a <code>POST /api/profile</code> request to the backend, which validates, enriches, and returns a formatted profile card.
+        </p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="fill-sample-btn" class="btn-secondary">Fill Sample Data</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel form-panel" aria-labelledby="form-heading">
+        <div class="panel-header">
+          <h2 id="form-heading">Profile Details</h2>
+          <span class="method-badge">POST /api/profile</span>
+        </div>
+
+        <form id="profile-form" method="POST" action="/profile" novalidate>
+          <div class="field">
+            <label for="name">Full Name <span class="required">*</span></label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="e.g., Ada Lovelace"
+              maxlength="80"
+              required
+            />
+            <p class="field-error" data-error-for="name" aria-live="polite"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="role">Role / Title</label>
+              <input
+                id="role"
+                name="role"
+                type="text"
+                placeholder="e.g., Systems Architect"
+                maxlength="60"
+              />
+              <p class="field-error" data-error-for="role" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="location">Location</label>
+              <input
+                id="location"
+                name="location"
+                type="text"
+                placeholder="e.g., London, UK"
+                maxlength="60"
+              />
+              <p class="field-error" data-error-for="location" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="bio">Bio <span class="required">*</span></label>
+              <span id="bio-counter" class="char-counter">0 / 600</span>
+            </div>
+            <textarea
+              id="bio"
+              name="bio"
+              rows="4"
+              maxlength="600"
+              placeholder="Write a short bio (minimum 10 characters). Blank lines create separate paragraphs."
+              required
+            ></textarea>
+            <p class="field-error" data-error-for="bio" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="imageUrl">Image URL</label>
+            <input
+              id="imageUrl"
+              name="imageUrl"
+              type="url"
+              placeholder="https://images.unsplash.com/..."
+              maxlength="2048"
+            />
+            <p class="field-hint">Optional. Leave blank to auto-generate an initials avatar from your name.</p>
+            <p class="field-error" data-error-for="imageUrl" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <span class="label-text">Card Accent Theme</span>
+            <div class="accent-picker" role="radiogroup" aria-label="Card accent theme">
+              <label class="accent-option">
+                <input type="radio" name="accent" value="indigo" checked />
+                <span class="swatch swatch-indigo"></span>
+                <span>Indigo</span>
+              </label>
+              <label class="accent-option">
+                <input type="radio" name="accent" value="emerald" />
+                <span class="swatch swatch-emerald"></span>
+                <span>Emerald</span>
+              </label>
+              <label class="accent-option">
+                <input type="radio" name="accent" value="amber" />
+                <span class="swatch swatch-amber"></span>
+                <span>Amber</span>
+              </label>
+              <label class="accent-option">
+                <input type="radio" name="accent" value="rose" />
+                <span class="swatch swatch-rose"></span>
+                <span>Rose</span>
+              </label>
+              <label class="accent-option">
+                <input type="radio" name="accent" value="slate" />
+                <span class="swatch swatch-slate"></span>
+                <span>Slate</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="form-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn-primary">
+              Generate Profile Card
+            </button>
+            <button type="reset" id="reset-btn" class="btn-ghost">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel preview-panel" aria-labelledby="preview-heading">
+        <div class="panel-header">
+          <h2 id="preview-heading">Formatted Profile Card</h2>
+          <span id="response-status" class="status-pill muted">Waiting for POST</span>
+        </div>
+
+        <div id="card-stage" class="card-stage">
+          <div class="empty-state">
+            <div class="empty-avatar">?</div>
+            <h3>No profile card generated yet</h3>
+            <p>Fill out the form and click <strong>Generate Profile Card</strong> to send a POST request and render the backend response.</p>
+          </div>
+        </div>
+
+        <div class="history-section">
+          <div class="history-header">
+            <h3>Recent Cards in Session</h3>
+            <span id="history-count" class="history-count">0</span>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="history-empty">Submitted cards will appear here.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <details class="panel inspector-panel" open>
+      <summary class="inspector-summary">
+        <span>HTTP POST Data Flow Inspector</span>
+        <span class="inspector-caption">See exact JSON sent to the backend and returned to the UI</span>
+      </summary>
+      <div class="inspector-grid">
+        <div class="inspector-pane">
+          <div class="inspector-pane-header">
+            <strong>Request Payload</strong>
+            <code>POST /api/profile</code>
+          </div>
+          <pre id="inspector-request">{
+  "hint": "Submit the form to inspect the outgoing JSON payload."
+}</pre>
+        </div>
+        <div class="inspector-pane">
+          <div class="inspector-pane-header">
+            <strong>Backend Response</strong>
+            <code id="inspector-status-code">&mdash;</code>
+          </div>
+          <pre id="inspector-response">{
+  "hint": "The backend response (processed card, @handle, initials, stats, and cardHtml) will appear here."
+}</pre>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

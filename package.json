@@ -1,0 +1,13 @@
+{
+  "name": "profile-card-studio",
+  "version": "1.0.0",
+  "description": "Form-based application demonstrating POST request handling and backend-to-UI profile card generation.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
